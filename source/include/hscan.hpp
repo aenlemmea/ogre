@@ -39,7 +39,7 @@ class HScanner {
 public:
     explicit HScanner(HSDatabasePtr db);
 
-    std::vector<MatchResults> scan(const std::string& target_data);
+    std::vector<MatchResults> scan(const char* target_data, size_t length);
 
 private:
     HSDatabasePtr db_;

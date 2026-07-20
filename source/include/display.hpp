@@ -52,39 +52,37 @@ public:
   }
 };
 
-inline void display_highlighted(const std::string &text,
+inline void display_highlighted(std::string_view text,
                                 const std::vector<MatchResults> &matches) {
   if (matches.empty()) {
-    puts(text.c_str());
+    fwrite(text.data(), 1, text.size(), stdout);
     return;
   }
 
   const std::string COLOR_RED = "\033[31;1m";
   const std::string COLOR_RESET = "\033[0m";
 
-  std::string output;
   u64 current_pos = 0;
 
-  for (const auto &match : matches) {
-    // Append text BEFORE the match
-    if (match.from > current_pos) {
-      output.append(text, current_pos, match.from - current_pos);
+for (const auto& match : matches) {
+        if (match.from < current_pos) continue;
+
+        if (match.from > current_pos) {
+            fwrite(text.data() + current_pos, 1, match.from - current_pos, stdout);
+        }
+        
+        fwrite(COLOR_RED.data(), 1, COLOR_RED.size(), stdout);
+        fwrite(text.data() + match.from, 1, match.to - match.from, stdout);
+        fwrite(COLOR_RESET.data(), 1, COLOR_RESET.size(), stdout);
+        
+        current_pos = match.to;
     }
 
-    // Append the highlighted match
-    output += COLOR_RED;
-    output.append(text, match.from, match.to - match.from);
-    output += COLOR_RESET;
-
-    current_pos = match.to;
-  }
-
-  // Append any remaining text after the last match
-  if (current_pos < text.length()) {
-    output.append(text, current_pos, std::string::npos);
-  }
-
-  puts(output.c_str());
+    if (current_pos < text.size()) {
+        fwrite(text.data() + current_pos, 1, text.size() - current_pos, stdout);
+    }
+    
+    fputc('\n', stdout);
 }
 
 /*

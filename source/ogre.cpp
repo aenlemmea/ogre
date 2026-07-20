@@ -2,6 +2,7 @@
 #include "base.hpp"
 #include "display.hpp"
 #include "hscan.hpp"
+#include "mapped_file.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -85,7 +86,7 @@ i32 Ogre::run(int argc, char **argv) {
       }
     }
   } else {
-      final_files = opts.filenames;
+    final_files = opts.filenames;
   }
 
   // Scan
@@ -94,7 +95,7 @@ i32 Ogre::run(int argc, char **argv) {
     puts("Waiting for standard input");
     std::string content{std::istreambuf_iterator<char>(std::cin),
                         std::istreambuf_iterator<char>()};
-    auto matches = scanner.scan(content);
+    auto matches = scanner.scan(content.c_str(), content.size());
     if (!matches.empty()) {
       display_highlighted(content, matches);
     }
@@ -102,21 +103,19 @@ i32 Ogre::run(int argc, char **argv) {
   }
 
   for (const auto &filename : final_files) {
-    std::ifstream file{filename};
-    if (!file.is_open()) {
-      printf("ogre: '%s' no such file or directory\n", filename.c_str());
+    try {
+      MappedFile file(filename);
+      auto matches = scanner.scan(file.data(), file.size());
+      if (!matches.empty()) {
+        if (opts.filenames.size() > 1) {
+          printf("\033[35;1m%s\033[0m:\n", filename.c_str());
+        }
+        std::string_view content{file.data(), file.size()};
+        display_highlighted(content, matches);
+       }
+    } catch (const std::exception &e) {
+      puts(e.what());
       continue;
-    }
-
-    std::string content{std::istreambuf_iterator<char>(file),
-                        std::istreambuf_iterator<char>()};
-    file.close();
-    auto matches = scanner.scan(content);
-    if (!matches.empty()) {
-      if (opts.filenames.size() > 1) {
-        printf("\033[35;1m%s\033[0m:\n", filename.c_str());
-      }
-      display_highlighted(content, matches);
     }
   }
   return 0;

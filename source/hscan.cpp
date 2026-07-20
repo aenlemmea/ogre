@@ -19,13 +19,13 @@ HScanner::HScanner(HSDatabasePtr db)
     scratch_.reset(scratch);
 }
 
-std::vector<MatchResults> HScanner::scan(const std::string& target_data) {
+std::vector<MatchResults> HScanner::scan(const char* target_data, size_t length) {
     std::vector<MatchResults> res;
 
     hs_scan(
         db_.get(),
-        target_data.c_str(),
-        static_cast<u32>(target_data.length()),
+        target_data,
+        static_cast<u32>(length),
         0,
         scratch_.get(),
         onMatch,
