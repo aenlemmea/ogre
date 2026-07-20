@@ -1,0 +1,13 @@
+.cache/
+build/
+compile_commands.json
+ogre
+external/hyperscan/
+cache/
+
+.vs/
+.idea/
+.vim/
+.emacs/
+
+test/
